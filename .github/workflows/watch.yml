@@ -1,0 +1,22 @@
+name: watch
+# Once a day: does the website still serve, and the service still publish, what the newest entry of this log holds?
+# GitHub mails the repository's owner when a scheduled run fails. It also switches a schedule off after 60 days
+# without activity in the repository, without saying so: set the secret HC_URL to a Healthchecks ping URL (period one
+# day) and a watch that stopped running is noticed too.
+on:
+  schedule:
+    - cron: '17 11 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: watch
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: node watch.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HC_URL: ${{ secrets.HC_URL }}
